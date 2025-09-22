@@ -1,0 +1,37 @@
+"""Script runs Mapreduce Job to count occurences of all words in text."""
+
+from mrjob.job import MRJob
+import re
+from spellchecker import SpellChecker
+import sys
+
+
+class CountNonEnglishWordOccurrences(MRJob):
+    """MRJob counts occurrences of non-english words in a text file."""
+    word_regex = re.compile((r"[A-Za-z0-9']+")) 
+    spell_checker = SpellChecker()
+
+
+    def mapper(self, _, line):
+        for word in self.word_regex.findall(line):
+            non_english_word = self.spell_checker.unknown([word])
+            if non_english_word:
+                yield word.lower(), 1
+
+    def reducer(self, word, counts):
+        yield word, sum(counts)
+
+
+if __name__ == "__main__":
+
+    input_file = "file2.txt"
+    mr_job = CountNonEnglishWordOccurrences(args=[input_file])
+    sys.argv = ["data_603_mapred_count_nonenglish_words.py", input_file]
+
+    word_counts = {}
+    with mr_job.make_runner() as runner:
+        runner.run()
+        for key, value in mr_job.parse_output(runner.cat_output()):
+            word_counts[key] = value
+
+    print(word_counts)
