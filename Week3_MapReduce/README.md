@@ -1,3 +1,5 @@
+# Read me for directions to run the following files
+
 Please install the required packages to run these scripts by doing
 `pip install -r requirements.txt`
 
@@ -8,4 +10,4 @@ Then
 `python data_603_mapred_count_occurrences.py`
 
 Then
-`data_603_mapred_count_nonenglish_words`
+`python data_603_mapred_count_nonenglish_words`
